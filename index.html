@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zory's Creaciones | Tejidos Artesanales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'porcelain': '#ECE4DB',
+                        'rosewood': '#C4A69B',
+                        'stone': '#B8AB9C',
+                        'parchment': '#CFC8BE',
+                        'olive': '#BAB8A2',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #ECE4DB; scroll-behavior: smooth; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+        .fade-up.show { opacity: 1; transform: translateY(0); }
+
+        .product-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); background: white; cursor: pointer; }
+        .product-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,0.12); }
+
+        nav { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+        #productModal.flex > div { animation: zoomIn 0.35s ease; }
+        @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .category-btn { transition: all 0.3s ease; background: white; color: #6B7280; border: 1px solid #E5E7EB; }
+        .category-btn.active { background: #C4A69B; color: white; border-color: #C4A69B; transform: scale(1.05); }
+
+        .whatsapp-float {
+            position: fixed; width: 60px; height: 60px; bottom: 20px; right: 20px;
+            background-color: #BAB8A2; color: #FFF; border-radius: 50px;
+            display: flex; align-items: center; justify-content: center; font-size: 30px;
+            z-index: 100; box-shadow: 0 10px 20px rgba(0,0,0,0.1); transition: 0.3s;
+        }
+        .whatsapp-float:hover { transform: scale(1.1) rotate(5deg); background-color: #C4A69B; }
+
+        /* Corrección crítica para visualización en móvil */
+        @media (max-width: 768px) {
+            #modalImg { object-fit: contain; background-color: #f9f9f9; }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <nav class="bg-white/80 shadow-sm sticky top-0 z-[80]">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <img src="logo.jpeg" alt="Zory Crochet" class="h-14 w-auto">
+            <div class="hidden md:flex space-x-8 text-sm uppercase tracking-widest font-medium">
+                <a href="#productos" class="hover:text-rosewood transition">Colección</a>
+                <a href="#nosotros" class="hover:text-rosewood transition">Nosotros</a>
+            </div>
+            <button id="cartBtn" onclick="toggleCart()" class="relative p-3 bg-porcelain rounded-full hover:bg-parchment transition duration-300">
+                <svg class="w-6 h-6 text-rosewood" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span id="cartCount" class="absolute -top-1 -right-1 bg-rosewood text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <section id="productos" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Nuestra Colección</h2>
+                <div class="h-1 w-16 bg-rosewood mx-auto mb-8"></div>
+                
+                <div class="flex flex-wrap justify-center gap-2 md:gap-4">
+                    <button onclick="filterProducts('Todos')" class="category-btn active px-6 py-2 rounded-full font-semibold text-sm" data-category="Todos">Todos</button>
+                    <button onclick="filterProducts('Vestidos')" class="category-btn px-6 py-2 rounded-full font-semibold text-sm" data-category="Vestidos">Vestidos</button>
+                    <button onclick="filterProducts('Niños')" class="category-btn px-6 py-2 rounded-full font-semibold text-sm" data-category="Niños">Niños</button>
+                    <button onclick="filterProducts('Amigurumis')" class="category-btn px-6 py-2 rounded-full font-semibold text-sm" data-category="Amigurumis">Amigurumis</button>
+                    <button onclick="filterProducts('Hogar')" class="category-btn px-6 py-2 rounded-full font-semibold text-sm" data-category="Hogar">Hogar</button>
+                    <button onclick="filterProducts('Cabello')" class="category-btn px-6 py-2 rounded-full font-semibold text-sm" data-category="Cabello">Cabello</button>
+                </div>
+            </div>
+
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </div>
+    </section>
+
+    <div id="productModal" onclick="if(event.target == this) closeProductModal()" class="fixed inset-0 bg-black/90 hidden z-[100] items-center justify-center p-2 md:p-6 backdrop-blur-md">
+        <div class="bg-white rounded-[2rem] max-w-5xl w-full max-h-[95vh] overflow-hidden flex flex-col md:flex-row shadow-2xl relative">
+            <button onclick="closeProductModal()" class="md:hidden absolute top-4 right-4 z-10 bg-white/90 rounded-full w-10 h-10 flex items-center justify-center shadow-md text-2xl">&times;</button>
+            <div class="w-full md:w-1/2 bg-porcelain h-64 md:h-auto overflow-hidden relative">
+                <img id="modalImg" src="" class="w-full h-full object-contain md:object-cover">
+            </div>
+            <div class="w-full md:w-1/2 p-6 md:p-10 flex flex-col bg-white overflow-y-auto">
+                <button onclick="closeProductModal()" class="hidden md:block absolute top-6 right-6 text-gray-300 hover:text-rosewood text-4xl">&times;</button>
+                <div class="flex-grow">
+                    <span id="modalCat" class="text-[10px] font-black text-rosewood uppercase tracking-widest"></span>
+                    <h3 id="modalTitle" class="text-2xl md:text-4xl font-bold mt-2 mb-2 text-gray-900 leading-tight"></h3>
+                    <p id="modalPrice" class="text-xl md:text-3xl font-bold text-stone mb-4 md:mb-8"></p>
+                    <div class="border-t border-gray-100 pt-4 md:pt-6">
+                        <h4 class="font-bold text-gray-800 uppercase text-xs mb-2">Detalles:</h4>
+                        <p id="modalDesc" class="text-gray-600 text-sm md:text-lg leading-relaxed"></p>
+                    </div>
+                </div>
+                <button id="modalAddBtn" class="w-full bg-rosewood text-white py-4 md:py-5 rounded-2xl font-bold text-lg md:text-xl shadow-lg mt-6 active:scale-95 transition-transform">
+                    Añadir al Carrito 💖
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="fixed inset-0 bg-black/50 hidden z-[90] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h3 class="text-xl font-bold">Tu Pedido</h3>
+                <button onclick="toggleCart()" class="text-3xl">&times;</button>
+            </div>
+            <div id="cartItems" class="flex-grow overflow-y-auto p-6"></div>
+            <div class="p-6 bg-gray-50 rounded-b-3xl">
+                <div class="flex justify-between items-center mb-4 font-bold text-xl">
+                    <span>Total:</span>
+                    <span id="cartTotal" class="text-rosewood">0€</span>
+                </div>
+                <button onclick="sendWhatsAppOrder()" class="w-full bg-rosewood text-white py-4 rounded-xl font-bold">Enviar pedido por WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/34653045144" target="_blank" class="whatsapp-float">💬</a>
+
+    <script>
+        const products = [
+            { id: 1, name: "Vestido Artesanal Flower", price: 35, image: "vestidos.jpeg", category: "Vestidos", info: "Diseño vibrante con girasoles tejidos a mano. Pack incluye vestido, gorrito y zapatitos." },
+            { id: 2, name: "Vestido de Gala Tejido", price: 25, image: "vestidos (2).jpeg", category: "Vestidos", info: "Elegancia en rosa empolvado con acabados blancos. Perfecto para ceremonias." },
+            { id: 3, name: "Vestido Primavera Lavanda", price: 25, image: "niña.page.jpeg", category: "Vestidos", info: "Tono lavanda con flores en relieve y falda calada. Incluye diadema artesanal." },
+            { id: 4, name: "Vestido Sapito Baby", price: 35, image: "vestidos (4).jpeg", category: "Vestidos", info: "Color verde menta con aplicaciones tejidas de flores inspiradas en la naturaleza." },
+            { id: 5, name: "Vestido Abejita Sweet", price: 35, image: "vestidos (5).jpeg", category: "Vestidos", info: "Divertido diseño de abejita con gorrito decorado y detalles tejidos a mano." },
+            { id: 6, name: "Vestido Rojo Floral", price: 25, image: "vestidos (3).jpeg", category: "Vestidos", info: "Vestido rojo y elegante con gorrito y zapatitos, ideal para tu bebé." },
+            { id: 7, name: "Conjunto Marinero Tractor", price: 20, image: "niño.page.jpeg", category: "Niños", info: "Peto a rayas náuticas y gorrito con detalle de tractor artesanal." },
+            { id: 8, name: "Set Invierno Osito", price: 15, image: "para niños-gorritos.jpeg", category: "Niños", info: "Gorrito con orejitas y patucos a juego en azul cielo, ideal para bebés." },
+            { id: 9, name: "Guirnalda Floral Home", price: 30, image: "para el hogar.jpeg", category: "Hogar", info: "Decoración colgante con flores de colores pasteles para un toque natural." },
+            { id: 10, name: "Llavero Ladybug Charm", price: 10, image: "llavero.page.jpeg", category: "Hogar", info: "Accesorio detallado con mariquitas y flores tejidas. Ideal para mochilas." },
+            { id: 11, name: "Llavero Ocean Shells", price: 10, image: "llavero-caracol.page.jpeg", category: "Hogar", info: "Motivos marinos con conchas y estrellas de mar en tonos dorados." },
+            { id: 12, name: "Set Perlas Daisy", price: 25, image: "collar1.2.page.jpeg", category: "Hogar", info: "Collar y pulsera de perlas con delicado dije de margarita blanca." },
+            { id: 13, name: "Gargantilla Coquette Bow", price: 25, image: "collar-coquette.2.page.jpeg", category: "Hogar", info: "Cuentas violetas con lazo central. Tendencia coquette hecha a mano." },
+            { id: 14, name: "Scrunchie Perlas Brown", price: 8, image: "collets-para el cabello (2).jpeg", category: "Cabello", info: "Coletero chocolate decorado con perlas blancas brillantes." },
+            { id: 15, name: "Scrunchie Perlas Golden", price: 8, image: "collets-para el cabello.jpeg", category: "Cabello", info: "Coletero rojo decorado con perlas doradas brillantes." },
+            { id: 16, name: "Vestido Naranja Flower Baby", price: 25, image: "vestido-nina-naranja-flor.png", category: "Vestidos", info: "Vestido tejido en tonos naranja y amarillo con aplicación de conejito y flor. Precio sin zapatitos." },
+            { id: 17, name: "Conejita Amigurumi Rosa", price: 15, image: "amigurumi-conejita-rosa.png", category: "Amigurumis", info: "Muñequita amigurumi tipo conejita con vestido rosa, lazo y detalles florales tejidos a mano." },
+            { id: 18, name: "Set Zapatitos y Diadema Beige", price: 12, image: "vestido-nina-beige-accesorios.png", category: "Vestidos", info: "Set tejido para bebé con zapatitos y diadema en tonos beige, decorados con flores y perlas. No incluye vestido." },
+            { id: 19, name: "Set Osito Gorro y Zapatitos", price: 12, image: "set-oso-gorro-zapatitos.png", category: "Niños", info: "Set tejido para bebé con gorrito y zapatitos decorados con carita de osito en tonos crema y marrón." },
+            { id: 20, name: "Conjunto Osito Baby", price: 25, image: "conjunto-oso-bebe.png", category: "Niños", info: "Conjunto tejido de osito con peto, gorro, zapatitos y sonajero a juego en tonos cálidos." },
+            { id: 21, name: "Pañuelos Crochet para Cabello", price: 8, image: "panuelo-cabello-crochet.png", category: "Cabello", info: "Pañuelos tejidos para el cabello en varios colores. Precio por unidad; puedes elegir el color o modelo que prefieras." },
+            { id: 22, name: "Guirnalda Floral con Luces", price: 35, image: "guirnalda-flores-luces.png", category: "Hogar", info: "Decoración colgante con flores tejidas de colores y luces para dar un toque artesanal al hogar." }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('show'); });
+        }, { threshold: 0.1 });
+
+        function renderProducts(list) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = list.map(p => `
+                <div class="product-card fade-up rounded-[2rem] overflow-hidden border border-gray-100" onclick="openProductModal(${p.id})">
+                    <div class="h-80 bg-porcelain overflow-hidden"><img src="${p.image}" class="w-full h-full object-cover"></div>
+                    <div class="p-6">
+                        <span class="text-[10px] font-black text-rosewood uppercase">${p.category}</span>
+                        <h3 class="text-lg font-bold mt-1 text-gray-800">${p.name}</h3>
+                        <p class="text-xl font-black text-stone mt-2">${formatPrice(p)}</p>
+                    </div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        }
+
+        function openProductModal(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('modalImg').src = p.image;
+            document.getElementById('modalTitle').textContent = p.name;
+            document.getElementById('modalPrice').textContent = formatPrice(p);
+            document.getElementById('modalDesc').textContent = p.info;
+            document.getElementById('modalCat').textContent = p.category;
+            document.getElementById('modalAddBtn').onclick = () => { addToCart(p.id); closeProductModal(); };
+            const m = document.getElementById('productModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            m.querySelector('.overflow-y-auto').scrollTop = 0;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProductModal() { document.getElementById('productModal').classList.replace('flex', 'hidden'); document.body.style.overflow = 'auto'; }
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const item = cart.find(x => x.id === id);
+            if (item) item.quantity++; else cart.push({...p, quantity: 1});
+            updateCart();
+        }
+        function updateCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.quantity, 0);
+            renderCart();
+        }
+        function renderCart() {
+            const c = document.getElementById('cartItems');
+            const total = cart.reduce((s, i) => s + ((i.price || 0) * i.quantity), 0);
+            const hasConsultItems = cart.some(i => i.price === null);
+            c.innerHTML = cart.length ? cart.map(i => `
+                <div class="flex items-center gap-4 mb-4 pb-4 border-b">
+                    <div class="flex-grow"><h4 class="font-bold">${i.name}</h4><p class="text-rosewood">${formatPrice(i)}</p></div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateQty(${i.id},-1)" class="w-8 h-8 bg-gray-100 rounded-full">-</button>
+                        <span class="font-bold">${i.quantity}</span>
+                        <button onclick="updateQty(${i.id},1)" class="w-8 h-8 bg-gray-100 rounded-full">+</button>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-center text-gray-400">Carrito vacío</p>';
+            document.getElementById('cartTotal').textContent = hasConsultItems ? `${total}€ + consultar` : `${total}€`;
+        }
+        function formatPrice(product) {
+            return product.price === null ? "Consultar" : `${product.price}€`;
+        }
+        function updateQty(id, chg) {
+            const i = cart.find(x => x.id === id);
+            if (i) { i.quantity += chg; if (i.quantity <= 0) cart = cart.filter(x => x.id !== id); updateCart(); }
+        }
+        function filterProducts(cat) {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.toggle('active', b.dataset.category === cat));
+            renderProducts(cat === 'Todos' ? products : products.filter(p => p.category === cat));
+        }
+        function toggleCart() { document.getElementById('cartModal').classList.toggle('hidden'); }
+        function sendWhatsAppOrder() {
+            const msg = cart.map(i => `• ${i.name} (x${i.quantity})`).join('%0A');
+            const total = cart.reduce((s, i) => s + ((i.price || 0) * i.quantity), 0);
+            const hasConsultItems = cart.some(i => i.price === null);
+            const totalText = hasConsultItems ? `${total}€ + precios por consultar` : `${total}€`;
+            window.open(`https://wa.me/34653045144?text=Hola! Me gustaría encargar:%0A${msg}%0A%0ATotal: ${totalText}`);
+        }
+        renderProducts(products); updateCart();
+    </script>
+</body>
+</html>
